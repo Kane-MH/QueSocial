@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueSocial</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+        background-color: #f5f6fa;
+        color: #333;
+    }
+
+    /* NAVBAR */
+    .navbar {
+        background: #ffcc66;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .logo {
+        font-size: 24px;
+        font-weight: bold;
+        color: #5a3e1b;
+    }
+
+    .search-bar input {
+        padding: 8px;
+        border-radius: 20px;
+        border: none;
+        width: 200px;
+    }
+
+    .nav-links a {
+        margin-left: 15px;
+        text-decoration: none;
+        color: #5a3e1b;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-size: inherit;
+        font-family: inherit;
+    }
+
+    .nav-links a:hover {
+        text-decoration: underline;
+    }
+
+    /* LAYOUT */
+    .container {
+        display: grid;
+        grid-template-columns: 250px 1fr 250px;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .sidebar h3 {
+        margin-bottom: 10px;
+    }
+
+    .sidebar ul {
+        list-style: none;
+    }
+
+    .sidebar ul li {
+        margin: 10px 0;
+        cursor: pointer;
+        padding: 4px 0;
+        border-radius: 6px;
+    }
+
+    .sidebar ul li:hover {
+        background: #fff8e8;
+    }
+
+    .sidebar ul li.active {
+        font-weight: bold;
+        color: #5a3e1b;
+    }
+
+    /* FEED */
+    .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .post-box {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .post-box textarea {
+        width: 100%;
+        height: 60px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        padding: 10px;
+        resize: none;
+    }
+
+    .post-box-image-tools {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .post-box-image-tools input[type="url"] {
+        flex: 1 1 160px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        font-family: inherit;
+    }
+
+    .post-box-image-tools input[type="url"]:focus {
+        outline: none;
+        border-color: #ffcc66;
+        box-shadow: 0 0 0 2px rgba(255, 204, 102, 0.35);
+    }
+
+    .post-box .btn-add-image {
+        padding: 8px 14px;
+        border: none;
+        background: #fff8e8;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+        color: #5a3e1b;
+        font-size: 13px;
+        font-family: inherit;
+        display: inline-block;
+    }
+
+    .post-box .btn-add-image:hover {
+        background: #ffcc66;
+    }
+
+    .post-image-preview-wrap {
+        margin-top: 10px;
+    }
+
+    .post-image-preview-wrap[hidden] {
+        display: none !important;
+    }
+
+    .post-image-preview-wrap img {
+        width: 100%;
+        max-height: 220px;
+        object-fit: cover;
+        border-radius: 10px;
+        display: block;
+    }
+
+    .post-image-preview-wrap .btn-quitar-imagen {
+        margin-top: 8px;
+        padding: 6px 12px;
+        border: none;
+        background: #fdecea;
+        color: #a93226;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 12px;
+        font-family: inherit;
+    }
+
+    .post-box-actions {
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .post-box-actions button,
+    .post-box > button#btn-publicar {
+        padding: 8px 15px;
+        border: none;
+        background: #ffcc66;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+        font-family: inherit;
+    }
+
+    .post-box-actions button:hover,
+    .post-box > button#btn-publicar:hover {
+        filter: brightness(0.97);
+    }
+
+    .post-texto.is-empty {
+        display: none;
+    }
+
+    /* POSTS */
+    .post {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .post.hidden-by-search {
+        display: none;
+    }
+
+    .post-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+
+    .post-header-main {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .post-owner-actions {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+
+    .post-owner-actions button {
+        background: #fff8e8;
+        border: none;
+        cursor: pointer;
+        font-size: 12px;
+        font-family: inherit;
+        color: #5a3e1b;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .post-owner-actions button:hover {
+        background: #ffcc66;
+    }
+
+    .post-owner-actions .btn-eliminar-post {
+        color: #a93226;
+        background: #fdecea;
+    }
+
+    .post-owner-actions .btn-eliminar-post:hover {
+        background: #f5c6cb;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #ddd;
+        margin-right: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    .post img.post-img {
+        width: 100%;
+        border-radius: 10px;
+        margin-top: 10px;
+    }
+
+    .post-actions {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-around;
+        font-size: 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .post-actions button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-family: inherit;
+        color: #333;
+        padding: 4px 8px;
+        border-radius: 8px;
+    }
+
+    .post-actions button:hover {
+        background: #f0f0f0;
+    }
+
+    .post-actions button.liked {
+        color: #c45c00;
+        font-weight: bold;
+    }
+
+    .post-comments {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+        font-size: 13px;
+        color: #555;
+        display: none;
+    }
+
+    .post-comments.visible {
+        display: block;
+    }
+
+    .post-comments textarea {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        padding: 8px;
+        margin-top: 6px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    .post-comments .comment-list {
+        margin-top: 8px;
+    }
+
+    .post-comments .comment-list li {
+        list-style: none;
+        padding: 4px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .right-panel h3 {
+        margin-bottom: 10px;
+    }
+
+    .suggestion {
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .suggestion .suggestion-user {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .suggestion .avatar {
+        margin-right: 10px;
+        flex-shrink: 0;
+    }
+
+    .suggestion button {
+        padding: 6px 12px;
+        border: none;
+        background: #ffcc66;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .suggestion button.following {
+        background: #e0e0e0;
+        color: #555;
+    }
+
+    /* TOAST */
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: #5a3e1b;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 24px;
+        font-size: 14px;
+        opacity: 0;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        z-index: 2000;
+        pointer-events: none;
+    }
+
+    .toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+
+    /* MODAL BASE */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        z-index: 1500;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-overlay.open {
+        display: flex;
+    }
+
+    .modal {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal h2 {
+        margin-bottom: 14px;
+        color: #5a3e1b;
+        font-size: 20px;
+    }
+
+    .modal p {
+        margin-bottom: 16px;
+        line-height: 1.5;
+        color: #555;
+    }
+
+    .modal button {
+        padding: 8px 16px;
+        border: none;
+        background: #ffcc66;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .modal button:hover {
+        filter: brightness(0.95);
+    }
+
+    /* MODAL form fields */
+    .modal-field {
+        margin-bottom: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .modal-field label {
+        font-size: 13px;
+        color: #5a3e1b;
+        font-weight: bold;
+    }
+
+    .modal-field input,
+    .modal-field textarea,
+    .modal-field select {
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-family: inherit;
+        font-size: 14px;
+        width: 100%;
+    }
+
+    .modal-field input:focus,
+    .modal-field textarea:focus,
+    .modal-field select:focus {
+        outline: none;
+        border-color: #ffcc66;
+        box-shadow: 0 0 0 2px rgba(255,204,102,0.4);
+    }
+
+    .modal-field textarea {
+        resize: vertical;
+        min-height: 70px;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+    }
+
+    .btn-secondary {
+        background: #e0e0e0 !important;
+        color: #555 !important;
+    }
+
+    /* TABS (login/registro) */
+    .tab-bar {
+        display: flex;
+        border-bottom: 2px solid #f0f0f0;
+        margin-bottom: 18px;
+    }
+
+    .tab-bar button {
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        padding: 8px 18px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: bold;
+        color: #888;
+        border-radius: 0;
+        margin-bottom: -2px;
+        transition: color 0.15s;
+    }
+
+    .tab-bar button.active-tab {
+        color: #5a3e1b;
+        border-bottom-color: #ffcc66;
+        background: none;
+    }
+
+    .tab-panel {
+        display: none;
+    }
+
+    .tab-panel.active-panel {
+        display: block;
+    }
+
+    /* AVATAR PREVIEW en perfil */
+    .avatar-preview-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .avatar-preview {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: #ddd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 3px solid #ffcc66;
+    }
+
+    .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    /* COLOR PICKER personalizado */
+    .color-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+    }
+
+    .color-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid transparent;
+        transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .color-dot:hover,
+    .color-dot.selected {
+        border-color: #5a3e1b;
+        transform: scale(1.15);
+    }
+
+    /* Perfil mini en navbar */
+    #nav-perfil-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+
+    .nav-avatar-mini {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #ddd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid #5a3e1b;
+    }
+
+    .nav-avatar-mini img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    /* FOOTER */
+    .footer {
+        text-align: center;
+        padding: 15px;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #777;
+    }
+
+    /* =====================
+       BARRA DE NAV INFERIOR (solo móvil)
+    ===================== */
+    .bottom-nav {
+        display: none;
+    }
+
+    /* =====================
+       RESPONSIVE – TABLET  (601px – 900px)
+    ===================== */
+    @media (max-width: 900px) {
+        .container {
+            grid-template-columns: 1fr;
+            padding: 12px;
+            gap: 14px;
+        }
+
+        /* Sidebar horizontal en tablet */
+        .sidebar {
+            display: block;
+        }
+        .sidebar h3 {
+            display: none;
+        }
+        .sidebar ul {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .sidebar ul li {
+            margin: 0;
+            padding: 6px 14px;
+            background: #fff8e8;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .sidebar ul li:hover,
+        .sidebar ul li.active {
+            background: #ffcc66;
+            color: #5a3e1b;
+        }
+
+        .right-panel {
+            display: none;
+        }
+
+        .navbar {
+            padding: 10px 16px;
+        }
+        .logo {
+            font-size: 20px;
+        }
+        .search-bar input {
+            width: 140px;
+        }
+    }
+
+    /* =====================
+       RESPONSIVE – MÓVIL  (≤ 600px)
+    ===================== */
+    @media (max-width: 600px) {
+        /* Ocultar barra de navegación superior en móvil pequeño */
+        .nav-links {
+            display: none;
+        }
+
+        .navbar {
+            padding: 10px 14px;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 18px;
+        }
+
+        .search-bar {
+            flex: 1;
+        }
+        .search-bar input {
+            width: 100%;
+        }
+
+        /* El sidebar horizontal se oculta; se reemplaza por la barra inferior */
+        .sidebar {
+            display: none;
+        }
+
+        .container {
+            grid-template-columns: 1fr;
+            padding: 10px 10px 80px; /* espacio para bottom-nav */
+            gap: 12px;
+        }
+
+        .post {
+            padding: 12px;
+        }
+
+        .post-actions button {
+            font-size: 13px;
+            padding: 6px 6px;
+        }
+
+        .post-owner-actions button {
+            font-size: 11px;
+            padding: 4px 8px;
+        }
+
+        .post-box textarea {
+            height: 72px;
+            font-size: 15px;
+        }
+
+        .post-box-image-tools input[type="url"] {
+            width: 100%;
+            flex: 1 1 100%;
+        }
+
+        .post-box .btn-add-image {
+            width: 100%;
+            text-align: center;
+        }
+
+        .post-box-actions button {
+            width: 100%;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        /* Modal ocupa casi toda la pantalla en móvil */
+        .modal-overlay {
+            padding: 10px;
+            align-items: flex-end;
+        }
+        .modal {
+            max-width: 100%;
+            border-radius: 16px 16px 0 0;
+            max-height: 92vh;
+            padding: 20px 16px;
+        }
+
+        /* BARRA NAV INFERIOR */
+        .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffcc66;
+            border-top: 2px solid rgba(90,62,27,0.15);
+            z-index: 1200;
+            justify-content: space-around;
+            align-items: center;
+            padding: 6px 0 env(safe-area-inset-bottom, 6px);
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+        }
+
+        .bottom-nav button {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #5a3e1b;
+            font-family: inherit;
+            transition: background 0.15s;
+            flex: 1;
+        }
+
+        .bottom-nav button:hover,
+        .bottom-nav button.active {
+            background: rgba(90,62,27,0.1);
+        }
+
+        .bottom-nav button span.bnav-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .footer {
+            margin-bottom: 70px;
+        }
+    }
+
+    /* =====================
+       ESCRITORIO / NAVEGADOR (≥ 901px)
+       Réplica visual del móvil sin alterar breakpoints móvil/tablet
+    ===================== */
+    @media (min-width: 901px) {
+        .navbar {
+            padding: 10px 24px;
+            border-bottom: 2px solid rgba(90, 62, 27, 0.15);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            font-size: 20px;
+        }
+
+        .search-bar input {
+            width: min(320px, 28vw);
+            padding: 10px 16px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-links a {
+            margin-left: 0;
+            padding: 8px 14px;
+            border-radius: 10px;
+            transition: background 0.15s;
+        }
+
+        .nav-links a:hover {
+            text-decoration: none;
+            background: rgba(90, 62, 27, 0.1);
+        }
+
+        #nav-perfil-wrap {
+            padding: 4px 10px 4px 6px;
+            border-radius: 10px;
+            transition: background 0.15s;
+        }
+
+        #nav-perfil-wrap:hover {
+            background: rgba(90, 62, 27, 0.1);
+        }
+
+        .container {
+            gap: 14px;
+            padding: 16px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .sidebar,
+        .right-panel,
+        .post-box,
+        .post {
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .sidebar h3,
+        .right-panel h3 {
+            color: #5a3e1b;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar ul li {
+            margin: 6px 0;
+            padding: 8px 14px;
+            background: #fff8e8;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #5a3e1b;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar ul li:hover {
+            background: #ffcc66;
+        }
+
+        .sidebar ul li.active {
+            background: #ffcc66;
+            color: #5a3e1b;
+            font-weight: bold;
+        }
+
+        .post-box textarea {
+            height: 72px;
+            font-size: 15px;
+            border-color: #e5ddd0;
+        }
+
+        .post-box textarea:focus {
+            outline: none;
+            border-color: #ffcc66;
+            box-shadow: 0 0 0 2px rgba(255, 204, 102, 0.35);
+        }
+
+        .post-box button {
+            padding: 10px 22px;
+            font-size: 15px;
+        }
+
+        .post {
+            padding: 14px;
+        }
+
+        .post-actions {
+            gap: 4px;
+        }
+
+        .post-actions button {
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            color: #5a3e1b;
+        }
+
+        .post-actions button:hover {
+            background: rgba(90, 62, 27, 0.1);
+        }
+
+        .post-actions button.liked {
+            background: rgba(255, 204, 102, 0.35);
+        }
+
+        .suggestion {
+            padding: 8px 0;
+            border-bottom: 1px solid #f5f0e6;
+        }
+
+        .suggestion:last-child {
+            border-bottom: none;
+        }
+
+        .footer {
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+            color: #888;
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .container {
+            grid-template-columns: 260px minmax(0, 1fr) 260px;
+            padding: 20px 24px;
+            gap: 16px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- ============ MODAL: LOGIN / CREAR CUENTA ============ -->
+<div id="login-modal" class="modal-overlay open" role="dialog" aria-labelledby="login-title" aria-modal="true">
+    <div class="modal">
+        <div style="text-align:center;font-size:32px;margin-bottom:6px;">🧀</div>
+        <h2 id="login-title" style="text-align:center;margin-bottom:4px;">Bienvenido a QueSocial</h2>
+        <p style="text-align:center;margin-bottom:16px;font-size:13px;">La red social del queso</p>
+
+        <div class="tab-bar" id="auth-tabs">
+            <button type="button" class="active-tab" data-tab="login">Iniciar sesión</button>
+            <button type="button" data-tab="registro">Crear cuenta</button>
+        </div>
+
+        <!-- Panel Login -->
+        <div class="tab-panel active-panel" id="panel-login">
+            <div class="modal-field">
+                <label for="login-user">Usuario o correo</label>
+                <input type="text" id="login-user" placeholder="nombre@ejemplo.com" autocomplete="username">
+            </div>
+            <div class="modal-field">
+                <label for="login-pass">Contraseña</label>
+                <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <div id="login-error" style="color:#c0392b;font-size:13px;margin-bottom:8px;display:none;"></div>
+            <div class="modal-actions">
+                <button type="button" id="btn-login">Entrar</button>
+                <button type="button" class="btn-secondary" id="btn-skip-login">Entrar como invitado</button>
+            </div>
+        </div>
+
+        <!-- Panel Registro -->
+        <div class="tab-panel" id="panel-registro">
+            <div class="modal-field">
+                <label for="reg-nombre">Nombre de usuario</label>
+                <input type="text" id="reg-nombre" placeholder="Ej: QuesoMaster99" maxlength="30">
+            </div>
+            <div class="modal-field">
+                <label for="reg-email">Correo electrónico</label>
+                <input type="email" id="reg-email" placeholder="nombre@ejemplo.com" autocomplete="email">
+            </div>
+            <div class="modal-field">
+                <label for="reg-pass">Contraseña</label>
+                <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+            </div>
+            <div class="modal-field">
+                <label for="reg-pass2">Repetir contraseña</label>
+                <input type="password" id="reg-pass2" placeholder="Repite la contraseña" autocomplete="new-password">
+            </div>
+            <div id="reg-error" style="color:#c0392b;font-size:13px;margin-bottom:8px;display:none;"></div>
+            <div class="modal-actions">
+                <button type="button" id="btn-registro">Crear cuenta</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ MODAL: PERFIL ============ -->
+<div id="perfil-modal" class="modal-overlay" role="dialog" aria-labelledby="perfil-title" aria-modal="true">
+    <div class="modal">
+        <h2 id="perfil-title">Tu perfil</h2>
+
+        <div class="avatar-preview-wrap">
+            <div class="avatar-preview" id="avatar-preview-grande">🧀</div>
+            <div>
+                <div style="font-weight:bold;font-size:16px;" id="perfil-nombre-display">Quesero Anónimo</div>
+                <div style="font-size:13px;color:#888;" id="perfil-bio-display">Sin bio aún</div>
+            </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #eee;margin-bottom:16px;">
+
+        <div class="modal-field">
+            <label for="perfil-nombre-input">Nombre visible</label>
+            <input type="text" id="perfil-nombre-input" placeholder="Tu nombre en QueSocial" maxlength="40">
+        </div>
+        <div class="modal-field">
+            <label for="perfil-bio-input">Bio</label>
+            <textarea id="perfil-bio-input" placeholder="Cuéntanos tu historia quesera..." maxlength="160"></textarea>
+        </div>
+        <div class="modal-field">
+            <label>Color de avatar</label>
+            <div class="color-row" id="color-row">
+                <div class="color-dot selected" data-color="#ddd" style="background:#ddd;"></div>
+                <div class="color-dot" data-color="#ffcc66" style="background:#ffcc66;"></div>
+                <div class="color-dot" data-color="#f4a261" style="background:#f4a261;"></div>
+                <div class="color-dot" data-color="#e76f51" style="background:#e76f51;"></div>
+                <div class="color-dot" data-color="#2a9d8f" style="background:#2a9d8f;"></div>
+                <div class="color-dot" data-color="#264653" style="background:#264653;"></div>
+                <div class="color-dot" data-color="#8ecae6" style="background:#8ecae6;"></div>
+                <div class="color-dot" data-color="#b5838d" style="background:#b5838d;"></div>
+            </div>
+        </div>
+        <div class="modal-field">
+            <label for="perfil-emoji-input">Emoji de avatar (opcional)</label>
+            <input type="text" id="perfil-emoji-input" placeholder="Ej: 🧀 👨‍🍳 🐄" maxlength="4" style="width:80px;">
+        </div>
+        <div class="modal-field">
+            <label for="perfil-foto-input">Foto de perfil (URL de imagen)</label>
+            <input type="url" id="perfil-foto-input" placeholder="https://...">
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" id="btn-guardar-perfil">Guardar</button>
+            <button type="button" class="btn-secondary" data-close-modal>Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ MODAL: EDITAR PUBLICACIÓN ============ -->
+<div id="editar-post-modal" class="modal-overlay" role="dialog" aria-labelledby="editar-post-title" aria-modal="true">
+    <div class="modal">
+        <h2 id="editar-post-title">Editar publicación</h2>
+        <div class="modal-field">
+            <label for="editar-post-texto">Texto</label>
+            <textarea id="editar-post-texto" placeholder="Escribe sobre tu queso favorito..." maxlength="2000"></textarea>
+        </div>
+        <div class="modal-field">
+            <label>Imagen (opcional)</label>
+            <div class="post-box-image-tools">
+                <label class="btn-add-image" for="editar-input-imagen">📷 Elegir archivo
+                    <input type="file" id="editar-input-imagen" accept="image/*" hidden>
+                </label>
+                <input type="url" id="editar-url-imagen" placeholder="O pega URL de imagen...">
+            </div>
+            <div id="editar-preview-imagen-wrap" class="post-image-preview-wrap" hidden>
+                <img id="editar-preview-imagen" alt="Vista previa">
+                <button type="button" class="btn-quitar-imagen" id="btn-quitar-imagen-editar">✕ Quitar imagen</button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" id="btn-guardar-editar-post">Guardar cambios</button>
+            <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">🧀 QueSocial</div>
+    <div class="search-bar">
+        <input type="search" id="busqueda-quesos" placeholder="Buscar quesos..." autocomplete="off" aria-label="Buscar en publicaciones sobre quesos">
+    </div>
+    <div class="nav-links">
+        <a href="#" id="nav-inicio" role="button">Inicio</a>
+        <span id="nav-perfil-wrap">
+            <span class="nav-avatar-mini" id="nav-avatar-mini">🧀</span>
+            <a href="#" id="nav-perfil" role="button">Perfil</a>
+        </span>
+        <a href="#" id="nav-salir" role="button">Salir</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <h3>Menú</h3>
+        <ul id="sidebar-menu">
+            <li data-section="inicio">Inicio</li>
+            <li data-section="explorar">Explorar</li>
+            <li data-section="mis-quesos">Mis Quesos</li>
+            <li data-section="favoritos">Favoritos</li>
+        </ul>
+    </div>
+
+    <!-- FEED -->
+    <div class="feed" id="feed-principal">
+
+        <!-- CREATE POST -->
+        <div class="post-box" id="caja-publicar">
+            <textarea id="texto-publicacion" placeholder="Comparte tu queso favorito..." maxlength="2000"></textarea>
+            <div class="post-box-image-tools">
+                <label class="btn-add-image" for="input-imagen-publicacion">📷 Añadir imagen
+                    <input type="file" id="input-imagen-publicacion" accept="image/*" hidden>
+                </label>
+                <input type="url" id="url-imagen-publicacion" placeholder="O pega URL de imagen...">
+            </div>
+            <div id="preview-imagen-publicacion-wrap" class="post-image-preview-wrap" hidden>
+                <img id="preview-imagen-publicacion" alt="Vista previa de la imagen">
+                <button type="button" class="btn-quitar-imagen" id="btn-quitar-imagen-publicacion">✕ Quitar imagen</button>
+            </div>
+            <div class="post-box-actions">
+                <button type="button" id="btn-publicar">Publicar</button>
+            </div>
+        </div>
+
+        <!-- POST 1 -->
+        <div class="post" data-post-id="1">
+            <div class="post-header">
+                <div class="avatar" aria-hidden="true"></div>
+                <strong>Juan el de los quesos</strong>
+            </div>
+            <p class="post-texto">Probé este quesobabas, esta super rico</p>
+            <img class="post-img" src="https://images.unsplash.com/photo-1559561853-08451507cbe7" alt="queso">
+            <div class="post-actions">
+                <button type="button" class="btn-like" data-likes="12">👍 Me gusta <span class="like-count">(12)</span></button>
+                <button type="button" class="btn-comentar">💬 Comentar</button>
+                <button type="button" class="btn-compartir">↗ Compartir</button>
+            </div>
+            <div class="post-comments">
+                <strong>Comentarios</strong>
+                <ul class="comment-list"></ul>
+                <textarea class="comment-input" placeholder="Escribe un comentario..." maxlength="500"></textarea>
+                <button type="button" class="btn-enviar-coment" style="margin-top:8px;padding:6px 12px;border:none;background:#ffcc66;border-radius:20px;cursor:pointer;font-weight:bold;">Enviar</button>
+            </div>
+        </div>
+
+        <!-- POST 2 -->
+        <div class="post" data-post-id="2">
+            <div class="post-header">
+                <div class="avatar" aria-hidden="true"></div>
+                <strong>Pablo Motos</strong>
+            </div>
+            <p class="post-texto">Recomiendo este queso</p>
+            <div class="post-actions">
+                <button type="button" class="btn-like" data-likes="8">👍 Me gusta <span class="like-count">(8)</span></button>
+                <button type="button" class="btn-comentar">💬 Comentar</button>
+                <button type="button" class="btn-compartir">↗ Compartir</button>
+            </div>
+            <div class="post-comments">
+                <strong>Comentarios</strong>
+                <ul class="comment-list"></ul>
+                <textarea class="comment-input" placeholder="Escribe un comentario..." maxlength="500"></textarea>
+                <button type="button" class="btn-enviar-coment" style="margin-top:8px;padding:6px 12px;border:none;background:#ffcc66;border-radius:20px;cursor:pointer;font-weight:bold;">Enviar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <h3>Sugerencias</h3>
+
+        <div class="suggestion">
+            <div class="suggestion-user">
+                <div class="avatar" aria-hidden="true"></div>
+                <span>QuesoMaster69</span>
+            </div>
+            <button type="button" class="btn-seguir" data-user="QuesoMaster69">Seguir</button>
+        </div>
+
+        <div class="suggestion">
+            <div class="suggestion-user">
+                <div class="avatar" aria-hidden="true"></div>
+                <span>Quesero6117</span>
+            </div>
+            <button type="button" class="btn-seguir" data-user="Quesero6117">Seguir</button>
+        </div>
+
+        <div class="suggestion">
+            <div class="suggestion-user">
+                <div class="avatar" aria-hidden="true"></div>
+                <span>DoñaQuesos87</span>
+            </div>
+            <button type="button" class="btn-seguir" data-user="DoñaQuesos87">Seguir</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 QueSocial - Red social de quesos
+</div>
+
+<!-- BARRA INFERIOR MÓVIL -->
+<nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" id="bnav-inicio">
+        <span class="bnav-icon">🏠</span>Inicio
+    </button>
+    <button type="button" id="bnav-explorar">
+        <span class="bnav-icon">🔍</span>Explorar
+    </button>
+    <button type="button" id="bnav-publicar">
+        <span class="bnav-icon">➕</span>Publicar
+    </button>
+    <button type="button" id="bnav-perfil">
+        <span class="bnav-icon">👤</span>Perfil
+    </button>
+    <button type="button" id="bnav-salir">
+        <span class="bnav-icon">🚪</span>Salir
+    </button>
+</nav>
+
+<script>
+(function () {
+    var STORAGE_KEY  = 'quesocial_posts_v1';
+    var PERFIL_KEY   = 'quesocial_perfil_v1';
+    var USERS_KEY    = 'quesocial_users_v1';
+    var SESSION_KEY  = 'quesocial_session_v1';
+
+    var feedMode           = 'inicio';
+    var postEnEdicion      = null;
+    var pendingPostImage   = '';
+    var pendingEditImage   = '';
+    var toastEl            = document.getElementById('toast');
+    var toastTimer         = null;
+
+    /* -------- UTILIDADES -------- */
+    function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
+    }
+
+    function getUsers() {
+        try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch(e) { return {}; }
+    }
+    function saveUsers(u) {
+        try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch(e) {}
+    }
+    function getSession() {
+        try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch(e) { return null; }
+    }
+    function saveSession(s) {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch(e) {}
+    }
+    function getPerfil() {
+        try { return JSON.parse(localStorage.getItem(PERFIL_KEY)) || defaultPerfil(); } catch(e) { return defaultPerfil(); }
+    }
+    function savePerfil(p) {
+        try { localStorage.setItem(PERFIL_KEY, JSON.stringify(p)); } catch(e) {}
+    }
+    function defaultPerfil() {
+        return { nombre: 'Quesero Anónimo', bio: '', color: '#ddd', emoji: '🧀', foto: '' };
+    }
+
+    /* -------- PERFIL UI -------- */
+    var perfilActual = getPerfil();
+
+    function renderAvatarEl(el, perfil) {
+        if (!el) return;
+        if (perfil.foto) {
+            el.innerHTML = '<img src="' + perfil.foto + '" alt="avatar">';
+        } else {
+            el.style.background = perfil.color || '#ddd';
+            el.innerHTML = perfil.emoji || '🧀';
+        }
+    }
+
+    function actualizarNavAvatar() {
+        var mini = document.getElementById('nav-avatar-mini');
+        renderAvatarEl(mini, perfilActual);
+    }
+
+    function renderPerfilModal() {
+        var p = perfilActual;
+        document.getElementById('perfil-nombre-input').value = p.nombre || '';
+        document.getElementById('perfil-bio-input').value    = p.bio   || '';
+        document.getElementById('perfil-emoji-input').value  = p.emoji || '';
+        document.getElementById('perfil-foto-input').value   = p.foto  || '';
+        document.getElementById('perfil-nombre-display').textContent = p.nombre || 'Quesero Anónimo';
+        document.getElementById('perfil-bio-display').textContent    = p.bio    || 'Sin bio aún';
+
+        // Color seleccionado
+        document.querySelectorAll('.color-dot').forEach(function(dot) {
+            dot.classList.toggle('selected', dot.getAttribute('data-color') === (p.color || '#ddd'));
+        });
+
+        renderAvatarEl(document.getElementById('avatar-preview-grande'), p);
+    }
+
+    function actualizarPerfilEnPosts() {
+        document.querySelectorAll('.post[data-user-post="1"] .post-header-main strong').forEach(function(el) {
+            el.textContent = perfilActual.nombre || 'Tú';
+        });
+        document.querySelectorAll('.post[data-user-post="1"] .post-header-main .avatar').forEach(function(el) {
+            renderAvatarEl(el, perfilActual);
+        });
+    }
+
+    // Color dots
+    document.querySelectorAll('.color-dot').forEach(function(dot) {
+        dot.addEventListener('click', function() {
+            document.querySelectorAll('.color-dot').forEach(function(d) { d.classList.remove('selected'); });
+            dot.classList.add('selected');
+            var preview = document.getElementById('avatar-preview-grande');
+            if (preview) {
+                preview.style.background = dot.getAttribute('data-color');
+                if (!document.getElementById('perfil-foto-input').value) {
+                    preview.innerHTML = document.getElementById('perfil-emoji-input').value || '🧀';
+                }
+            }
+        });
+    });
+
+    // Emoji input => actualiza preview en tiempo real
+    document.getElementById('perfil-emoji-input').addEventListener('input', function() {
+        var preview = document.getElementById('avatar-preview-grande');
+        if (preview && !document.getElementById('perfil-foto-input').value) {
+            preview.innerHTML = this.value || '🧀';
+        }
+    });
+
+    // Foto URL => actualiza preview
+    document.getElementById('perfil-foto-input').addEventListener('input', function() {
+        var preview = document.getElementById('avatar-preview-grande');
+        if (!preview) return;
+        if (this.value) {
+            preview.innerHTML = '<img src="' + this.value + '" alt="avatar">';
+        } else {
+            var selectedColor = (document.querySelector('.color-dot.selected') || {}).getAttribute('data-color') || '#ddd';
+            preview.style.background = selectedColor;
+            preview.innerHTML = document.getElementById('perfil-emoji-input').value || '🧀';
+        }
+    });
+
+    document.getElementById('btn-guardar-perfil').addEventListener('click', function() {
+        var p = {
+            nombre : document.getElementById('perfil-nombre-input').value.trim() || 'Quesero Anónimo',
+            bio    : document.getElementById('perfil-bio-input').value.trim(),
+            color  : (document.querySelector('.color-dot.selected') || {}).getAttribute('data-color') || '#ddd',
+            emoji  : document.getElementById('perfil-emoji-input').value.trim() || '🧀',
+            foto   : document.getElementById('perfil-foto-input').value.trim()
+        };
+        perfilActual = p;
+        savePerfil(p);
+        actualizarNavAvatar();
+        actualizarPerfilEnPosts();
+        document.getElementById('perfil-nombre-display').textContent = p.nombre;
+        document.getElementById('perfil-bio-display').textContent    = p.bio || 'Sin bio aún';
+        document.getElementById('perfil-modal').classList.remove('open');
+        showToast('Perfil actualizado correctamente');
+    });
+
+    /* -------- AUTH -------- */
+    function mostrarApp() {
+        document.getElementById('login-modal').classList.remove('open');
+        actualizarNavAvatar();
+        var s = getSession();
+        if (s && s.nombre) {
+            showToast('Bienvenido, ' + s.nombre + ' 🧀');
+        }
+    }
+
+    // Tabs login/registro
+    document.querySelectorAll('#auth-tabs button').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#auth-tabs button').forEach(function(b) { b.classList.remove('active-tab'); });
+            btn.classList.add('active-tab');
+            var tab = btn.getAttribute('data-tab');
+            document.getElementById('panel-login').classList.toggle('active-panel', tab === 'login');
+            document.getElementById('panel-registro').classList.toggle('active-panel', tab === 'registro');
+        });
+    });
+
+    // Login
+    document.getElementById('btn-login').addEventListener('click', function() {
+        var user   = document.getElementById('login-user').value.trim();
+        var pass   = document.getElementById('login-pass').value;
+        var errEl  = document.getElementById('login-error');
+        errEl.style.display = 'none';
+
+        if (!user || !pass) {
+            errEl.textContent = 'Completa todos los campos.';
+            errEl.style.display = 'block';
+            return;
+        }
+        var users = getUsers();
+        var key   = user.toLowerCase();
+        if (!users[key]) {
+            errEl.textContent = 'Usuario no encontrado. ¿Quieres crear una cuenta?';
+            errEl.style.display = 'block';
+            return;
+        }
+        if (users[key].pass !== pass) {
+            errEl.textContent = 'Contraseña incorrecta.';
+            errEl.style.display = 'block';
+            return;
+        }
+        var nombre = users[key].nombre;
+        saveSession({ key: key, nombre: nombre });
+        // Restaurar perfil del usuario si tiene
+        if (users[key].perfil) {
+            perfilActual = users[key].perfil;
+            savePerfil(perfilActual);
+        }
+        mostrarApp();
+    });
+
+    // Invitado
+    document.getElementById('btn-skip-login').addEventListener('click', function() {
+        saveSession({ key: 'invitado', nombre: 'Invitado' });
+        mostrarApp();
+    });
+
+    // Registro
+    document.getElementById('btn-registro').addEventListener('click', function() {
+        var nombre = document.getElementById('reg-nombre').value.trim();
+        var email  = document.getElementById('reg-email').value.trim();
+        var pass   = document.getElementById('reg-pass').value;
+        var pass2  = document.getElementById('reg-pass2').value;
+        var errEl  = document.getElementById('reg-error');
+        errEl.style.display = 'none';
+
+        if (!nombre || !email || !pass || !pass2) {
+            errEl.textContent = 'Completa todos los campos.';
+            errEl.style.display = 'block';
+            return;
+        }
+        if (pass.length < 6) {
+            errEl.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+            errEl.style.display = 'block';
+            return;
+        }
+        if (pass !== pass2) {
+            errEl.textContent = 'Las contraseñas no coinciden.';
+            errEl.style.display = 'block';
+            return;
+        }
+        var users = getUsers();
+        var key   = email.toLowerCase();
+        if (users[key]) {
+            errEl.textContent = 'Este correo ya está registrado.';
+            errEl.style.display = 'block';
+            return;
+        }
+        users[key] = { nombre: nombre, email: email, pass: pass, perfil: defaultPerfil() };
+        users[key].perfil.nombre = nombre;
+        saveUsers(users);
+        saveSession({ key: key, nombre: nombre });
+        perfilActual = users[key].perfil;
+        savePerfil(perfilActual);
+        mostrarApp();
+        showToast('Cuenta creada. Bienvenido a QueSocial, ' + nombre + '!');
+    });
+
+    /* -------- FEED / POSTS -------- */
+    function applyFeedMode(mode) {
+        document.querySelectorAll('#feed-principal .post').forEach(function (post) {
+            post.classList.remove('hidden-by-search');
+        });
+        if (mode === 'mis-quesos') {
+            document.querySelectorAll('#feed-principal .post').forEach(function (post) {
+                var mine = post.getAttribute('data-user-post') === '1';
+                post.classList.toggle('hidden-by-search', !mine);
+            });
+        } else if (mode === 'favoritos') {
+            document.querySelectorAll('#feed-principal .post').forEach(function (post) {
+                var liked = post.querySelector('.btn-like.liked');
+                post.classList.toggle('hidden-by-search', !liked);
+            });
+        }
+    }
+
+    function nextPostId() {
+        var posts = document.querySelectorAll('.post[data-post-id]');
+        var max = 2;
+        posts.forEach(function (p) {
+            var n = parseInt(p.getAttribute('data-post-id'), 10);
+            if (!isNaN(n) && n > max) max = n;
+        });
+        return String(max + 1);
+    }
+
+    function normalizeStoredPost(item) {
+        if (typeof item === 'string') return { text: item, image: '' };
+        if (item && typeof item === 'object') {
+            return { text: (item.text || '').trim(), image: (item.image || '').trim() };
+        }
+        return { text: '', image: '' };
+    }
+
+    function applyPostTextEl(el, texto) {
+        if (!el) return;
+        var t = (texto || '').trim();
+        el.textContent = t;
+        el.classList.toggle('is-empty', !t);
+    }
+
+    function setPostImageOnElement(postEl, imageUrl) {
+        if (!postEl) return;
+        var existing = postEl.querySelector('.post-img.user-post-img');
+        if (!imageUrl) {
+            if (existing) existing.remove();
+            return;
+        }
+        if (existing) {
+            existing.src = imageUrl;
+            return;
+        }
+        var img = document.createElement('img');
+        img.className = 'post-img user-post-img';
+        img.src = imageUrl;
+        img.alt = 'Imagen de la publicación';
+        var actions = postEl.querySelector('.post-actions');
+        if (actions) postEl.insertBefore(img, actions);
+        else postEl.appendChild(img);
+    }
+
+    function getPostImageFromElement(postEl) {
+        var img = postEl && postEl.querySelector('.post-img.user-post-img');
+        return img ? (img.getAttribute('src') || '').trim() : '';
+    }
+
+    function updateImagePreview(wrapId, imgId, url) {
+        var wrap = document.getElementById(wrapId);
+        var img = document.getElementById(imgId);
+        if (!wrap || !img) return;
+        if (url) {
+            wrap.hidden = false;
+            img.src = url;
+        } else {
+            wrap.hidden = true;
+            img.removeAttribute('src');
+        }
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim, quality, callback) {
+        var img = new Image();
+        img.onload = function () {
+            var w = img.width;
+            var h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                    h = Math.round(h * maxDim / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round(w * maxDim / h);
+                    h = maxDim;
+                }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            try {
+                callback(canvas.toDataURL('image/jpeg', quality));
+            } catch (e) {
+                callback(dataUrl);
+            }
+        };
+        img.onerror = function () { showToast('No se pudo procesar la imagen'); };
+        img.src = dataUrl;
+    }
+
+    function readImageFileAsDataUrl(file, callback) {
+        if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+            showToast('Selecciona un archivo de imagen válido');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('La imagen es demasiado grande (máx. 5 MB)');
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+            compressImageDataUrl(reader.result, 1200, 0.82, callback);
+        };
+        reader.onerror = function () { showToast('Error al leer la imagen'); };
+        reader.readAsDataURL(file);
+    }
+
+    function clearPublishImage() {
+        pendingPostImage = '';
+        var urlIn = document.getElementById('url-imagen-publicacion');
+        var fileIn = document.getElementById('input-imagen-publicacion');
+        if (urlIn) urlIn.value = '';
+        if (fileIn) fileIn.value = '';
+        updateImagePreview('preview-imagen-publicacion-wrap', 'preview-imagen-publicacion', '');
+    }
+
+    function clearEditImage() {
+        pendingEditImage = '';
+        var urlIn = document.getElementById('editar-url-imagen');
+        var fileIn = document.getElementById('editar-input-imagen');
+        if (urlIn) urlIn.value = '';
+        if (fileIn) fileIn.value = '';
+        updateImagePreview('editar-preview-imagen-wrap', 'editar-preview-imagen', '');
+    }
+
+    function loadUserPosts() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            var arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return;
+            arr.slice().reverse().forEach(function (item) {
+                var p = normalizeStoredPost(item);
+                if (p.text || p.image) addPostToFeed(p, false);
+            });
+        } catch (e) {}
+    }
+
+    function ownerActionsHtml() {
+        return '<div class="post-owner-actions">' +
+            '<button type="button" class="btn-editar-post" title="Editar publicación">✏️ Editar</button>' +
+            '<button type="button" class="btn-eliminar-post" title="Eliminar publicación">🗑️ Eliminar</button>' +
+            '</div>';
+    }
+
+    function deleteUserPost(post) {
+        if (!post || post.getAttribute('data-user-post') !== '1') return;
+        if (!confirm('¿Eliminar esta publicación? No se puede deshacer.')) return;
+        post.remove();
+        saveUserPostsToStorage();
+        showToast('Publicación eliminada');
+        if (feedMode === 'mis-quesos') applyFeedMode('mis-quesos');
+    }
+
+    function openEditPostModal(post) {
+        if (!post || post.getAttribute('data-user-post') !== '1') return;
+        postEnEdicion = post;
+        var txtEl = post.querySelector('.post-texto');
+        document.getElementById('editar-post-texto').value = txtEl ? txtEl.textContent : '';
+        pendingEditImage = getPostImageFromElement(post);
+        document.getElementById('editar-url-imagen').value =
+            pendingEditImage.indexOf('data:') === 0 ? '' : pendingEditImage;
+        document.getElementById('editar-input-imagen').value = '';
+        updateImagePreview('editar-preview-imagen-wrap', 'editar-preview-imagen', pendingEditImage);
+        document.getElementById('editar-post-modal').classList.add('open');
+        setTimeout(function () {
+            var ta = document.getElementById('editar-post-texto');
+            if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+        }, 100);
+    }
+
+    function addPostToFeed(data, persist) {
+        var id   = nextPostId();
+        var wrap = document.createElement('div');
+        wrap.className = 'post';
+        wrap.setAttribute('data-post-id', id);
+        wrap.setAttribute('data-user-post', '1');
+
+        var avatarStyle = perfilActual.foto
+            ? ''
+            : 'background:' + (perfilActual.color || '#ddd') + ';';
+        var avatarInner = perfilActual.foto
+            ? '<img src="' + perfilActual.foto + '" alt="avatar">'
+            : (perfilActual.emoji || '🧀');
+
+        wrap.innerHTML =
+            '<div class="post-header">' +
+                '<div class="post-header-main">' +
+                    '<div class="avatar" aria-hidden="true" style="' + avatarStyle + '">' + avatarInner + '</div>' +
+                    '<strong>' + (perfilActual.nombre || 'Tú') + '</strong>' +
+                '</div>' +
+                ownerActionsHtml() +
+            '</div>' +
+            '<p class="post-texto"></p>' +
+            '<div class="post-actions">' +
+                '<button type="button" class="btn-like" data-likes="0">👍 Me gusta <span class="like-count">(0)</span></button>' +
+                '<button type="button" class="btn-comentar">💬 Comentar</button>' +
+                '<button type="button" class="btn-compartir">↗ Compartir</button>' +
+            '</div>' +
+            '<div class="post-comments">' +
+                '<strong>Comentarios</strong>' +
+                '<ul class="comment-list"></ul>' +
+                '<textarea class="comment-input" placeholder="Escribe un comentario..." maxlength="500"></textarea>' +
+                '<button type="button" class="btn-enviar-coment" style="margin-top:8px;padding:6px 12px;border:none;background:#ffcc66;border-radius:20px;cursor:pointer;font-weight:bold;">Enviar</button>' +
+            '</div>';
+        var texto = typeof data === 'string' ? data : (data && data.text) || '';
+        var imagen = typeof data === 'string' ? '' : (data && data.image) || '';
+        applyPostTextEl(wrap.querySelector('.post-texto'), texto);
+        setPostImageOnElement(wrap, imagen);
+        var feed = document.getElementById('feed-principal');
+        var box  = document.getElementById('caja-publicar');
+        feed.insertBefore(wrap, box.nextSibling);
+        bindPostActions(wrap);
+        if (persist !== false) saveUserPostsToStorage();
+    }
+
+    function saveUserPostsToStorage() {
+        var dinamicos = [];
+        document.querySelectorAll('.post[data-user-post="1"]').forEach(function (el) {
+            var txt = el.querySelector('.post-texto');
+            var img = getPostImageFromElement(el);
+            var text = txt ? txt.textContent.trim() : '';
+            if (text || img) dinamicos.push({ text: text, image: img });
+        });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dinamicos)); } catch (e) {
+            showToast('No se pudo guardar (imagen demasiado grande). Prueba una más pequeña.');
+        }
+    }
+
+    function bindPostActions(scope) {
+        scope = scope || document;
+        scope.querySelectorAll('.btn-like').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            var countEl = btn.querySelector('.like-count');
+            btn.addEventListener('click', function () {
+                var nBase = parseInt(btn.getAttribute('data-likes'), 10);
+                if (isNaN(nBase)) nBase = 0;
+                if (btn.classList.contains('liked')) {
+                    nBase = Math.max(0, nBase - 1);
+                    btn.classList.remove('liked');
+                } else {
+                    nBase += 1;
+                    btn.classList.add('liked');
+                }
+                btn.setAttribute('data-likes', String(nBase));
+                if (countEl) countEl.textContent = '(' + nBase + ')';
+                if (feedMode === 'favoritos') applyFeedMode('favoritos');
+            });
+        });
+        scope.querySelectorAll('.btn-comentar').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function () {
+                var post  = btn.closest('.post');
+                var panel = post.querySelector('.post-comments');
+                panel.classList.toggle('visible');
+                if (panel.classList.contains('visible')) {
+                    var ta = panel.querySelector('.comment-input');
+                    if (ta) ta.focus();
+                }
+            });
+        });
+        scope.querySelectorAll('.btn-compartir').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function () {
+                var post   = btn.closest('.post');
+                var excerpt = (post.querySelector('.post-texto') || {}).textContent || '';
+                excerpt = excerpt.slice(0, 120);
+                if (navigator.share) {
+                    navigator.share({ title: 'QueSocial', text: excerpt || 'Mira esto en QueSocial 🧀', url: window.location.href }).catch(function () {});
+                } else {
+                    var url = window.location.href;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url).then(function () { showToast('Enlace copiado al portapapeles'); }).catch(function () { prompt('Copia este enlace:', url); });
+                    } else {
+                        prompt('Copia este enlace:', url);
+                    }
+                }
+            });
+        });
+        scope.querySelectorAll('.btn-enviar-coment').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function () {
+                var post  = btn.closest('.post');
+                var panel = post.querySelector('.post-comments');
+                var ta    = panel.querySelector('.comment-input');
+                var list  = panel.querySelector('.comment-list');
+                var text  = (ta && ta.value || '').trim();
+                if (!text) { showToast('Escribe algo en el comentario'); return; }
+                var li = document.createElement('li');
+                li.textContent = (perfilActual.nombre || 'Tú') + ': ' + text;
+                list.appendChild(li);
+                ta.value = '';
+                panel.classList.add('visible');
+                showToast('Comentario publicado');
+            });
+        });
+        scope.querySelectorAll('.btn-editar-post').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                openEditPostModal(btn.closest('.post'));
+            });
+        });
+        scope.querySelectorAll('.btn-eliminar-post').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                deleteUserPost(btn.closest('.post'));
+            });
+        });
+    }
+
+    document.getElementById('btn-guardar-editar-post').addEventListener('click', function () {
+        if (!postEnEdicion) return;
+        var val = (document.getElementById('editar-post-texto').value || '').trim();
+        var img = pendingEditImage.trim();
+        if (!val && !img) {
+            showToast('Añade texto o una imagen a la publicación');
+            return;
+        }
+        applyPostTextEl(postEnEdicion.querySelector('.post-texto'), val);
+        setPostImageOnElement(postEnEdicion, img);
+        saveUserPostsToStorage();
+        document.getElementById('editar-post-modal').classList.remove('open');
+        clearEditImage();
+        postEnEdicion = null;
+        showToast('Publicación actualizada');
+    });
+
+    document.getElementById('editar-post-modal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            this.classList.remove('open');
+            clearEditImage();
+            postEnEdicion = null;
+        }
+    });
+
+    document.getElementById('input-imagen-publicacion').addEventListener('change', function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        readImageFileAsDataUrl(file, function (dataUrl) {
+            pendingPostImage = dataUrl;
+            document.getElementById('url-imagen-publicacion').value = '';
+            updateImagePreview('preview-imagen-publicacion-wrap', 'preview-imagen-publicacion', pendingPostImage);
+        });
+    });
+
+    document.getElementById('url-imagen-publicacion').addEventListener('input', function () {
+        var url = (this.value || '').trim();
+        if (!url) {
+            if (!pendingPostImage || pendingPostImage.indexOf('data:') !== 0) clearPublishImage();
+            return;
+        }
+        pendingPostImage = url;
+        document.getElementById('input-imagen-publicacion').value = '';
+        updateImagePreview('preview-imagen-publicacion-wrap', 'preview-imagen-publicacion', url);
+    });
+
+    document.getElementById('btn-quitar-imagen-publicacion').addEventListener('click', function () {
+        clearPublishImage();
+    });
+
+    document.getElementById('editar-input-imagen').addEventListener('change', function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        readImageFileAsDataUrl(file, function (dataUrl) {
+            pendingEditImage = dataUrl;
+            document.getElementById('editar-url-imagen').value = '';
+            updateImagePreview('editar-preview-imagen-wrap', 'editar-preview-imagen', pendingEditImage);
+        });
+    });
+
+    document.getElementById('editar-url-imagen').addEventListener('input', function () {
+        var url = (this.value || '').trim();
+        if (!url) {
+            if (!pendingEditImage || pendingEditImage.indexOf('data:') !== 0) clearEditImage();
+            return;
+        }
+        pendingEditImage = url;
+        document.getElementById('editar-input-imagen').value = '';
+        updateImagePreview('editar-preview-imagen-wrap', 'editar-preview-imagen', url);
+    });
+
+    document.getElementById('btn-quitar-imagen-editar').addEventListener('click', function () {
+        clearEditImage();
+    });
+
+    /* -------- NAVBAR -------- */
+    document.getElementById('nav-inicio').addEventListener('click', function (e) {
+        e.preventDefault();
+        feedMode = 'inicio';
+        document.querySelectorAll('#sidebar-menu li').forEach(function (x) { x.classList.remove('active'); });
+        document.getElementById('busqueda-quesos').value = '';
+        applyFeedMode('inicio');
+        document.getElementById('caja-publicar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Inicio: publica o mira el feed');
+    });
+
+    document.getElementById('nav-perfil').addEventListener('click', function (e) {
+        e.preventDefault();
+        renderPerfilModal();
+        document.getElementById('perfil-modal').classList.add('open');
+    });
+
+    document.getElementById('nav-salir').addEventListener('click', function (e) {
+        e.preventDefault();
+        if (confirm('¿Cerrar sesión en QueSocial?')) {
+            saveSession(null);
+            showToast('Sesión cerrada. ¡Hasta pronto, quesero!');
+            setTimeout(function() {
+                document.getElementById('login-user').value = '';
+                document.getElementById('login-pass').value = '';
+                document.getElementById('login-error').style.display = 'none';
+                document.getElementById('login-modal').classList.add('open');
+            }, 800);
+        }
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(function(btn) {
+        btn.addEventListener('click', function () {
+            var overlay = btn.closest('.modal-overlay');
+            if (overlay) overlay.classList.remove('open');
+            if (overlay && overlay.id === 'editar-post-modal') {
+                clearEditImage();
+                postEnEdicion = null;
+            }
+        });
+    });
+
+    document.getElementById('perfil-modal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+    });
+
+    /* -------- BÚSQUEDA -------- */
+    document.getElementById('busqueda-quesos').addEventListener('input', function () {
+        var q = (this.value || '').toLowerCase().trim();
+        if (!q) { applyFeedMode(feedMode); return; }
+        document.querySelectorAll('#feed-principal .post').forEach(function (post) {
+            var t = post.innerText.toLowerCase();
+            post.classList.toggle('hidden-by-search', t.indexOf(q) === -1);
+        });
+    });
+
+    /* -------- SIDEBAR -------- */
+    var sidebarMsgs = {
+        inicio      : 'Mostrando todo el feed de quesos',
+        explorar    : 'Explorar: prueba la búsqueda arriba para encontrar publicaciones',
+        'mis-quesos': 'Mis Quesos: tus publicaciones llevan tu nombre',
+        favoritos   : 'Favoritos: usa «Me gusta» en lo que más te guste'
+    };
+    document.querySelectorAll('#sidebar-menu li').forEach(function (li) {
+        li.addEventListener('click', function () {
+            document.querySelectorAll('#sidebar-menu li').forEach(function (x) { x.classList.remove('active'); });
+            li.classList.add('active');
+            var sec = li.getAttribute('data-section');
+            feedMode = sec || 'inicio';
+            document.getElementById('busqueda-quesos').value = '';
+            showToast(sidebarMsgs[sec] || '');
+            applyFeedMode(feedMode);
+        });
+    });
+
+    /* -------- PUBLICAR -------- */
+    document.getElementById('btn-publicar').addEventListener('click', function () {
+        var ta    = document.getElementById('texto-publicacion');
+        var text  = (ta.value || '').trim();
+        var urlIn = document.getElementById('url-imagen-publicacion');
+        var image = pendingPostImage.trim() || (urlIn && urlIn.value.trim()) || '';
+        if (!text && !image) {
+            showToast('Escribe algo o añade una imagen');
+            return;
+        }
+        addPostToFeed({ text: text, image: image }, true);
+        ta.value = '';
+        clearPublishImage();
+        showToast('Publicación compartida en QueSocial');
+    });
+
+    /* -------- SEGUIR -------- */
+    document.querySelectorAll('.btn-seguir').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var user = btn.getAttribute('data-user') || 'usuario';
+            if (btn.classList.contains('following')) {
+                btn.classList.remove('following');
+                btn.textContent = 'Seguir';
+                showToast('Dejaste de seguir a ' + user);
+            } else {
+                btn.classList.add('following');
+                btn.textContent = 'Siguiendo';
+                showToast('Ahora sigues a ' + user);
+            }
+        });
+    });
+
+    /* -------- BARRA INFERIOR MÓVIL -------- */
+    function bnavSetActive(id) {
+        document.querySelectorAll('.bottom-nav button').forEach(function(b) { b.classList.remove('active'); });
+        var el = document.getElementById(id);
+        if (el) el.classList.add('active');
+    }
+
+    document.getElementById('bnav-inicio').addEventListener('click', function() {
+        bnavSetActive('bnav-inicio');
+        feedMode = 'inicio';
+        document.getElementById('busqueda-quesos').value = '';
+        applyFeedMode('inicio');
+        document.getElementById('caja-publicar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Inicio: publica o mira el feed');
+    });
+
+    document.getElementById('bnav-explorar').addEventListener('click', function() {
+        bnavSetActive('bnav-explorar');
+        feedMode = 'explorar';
+        applyFeedMode('explorar');
+        document.getElementById('busqueda-quesos').focus();
+        showToast('Explorar: usa la búsqueda arriba');
+    });
+
+    document.getElementById('bnav-publicar').addEventListener('click', function() {
+        bnavSetActive('bnav-publicar');
+        var ta = document.getElementById('texto-publicacion');
+        document.getElementById('caja-publicar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(function() { ta.focus(); }, 300);
+    });
+
+    document.getElementById('bnav-perfil').addEventListener('click', function() {
+        bnavSetActive('bnav-perfil');
+        renderPerfilModal();
+        document.getElementById('perfil-modal').classList.add('open');
+    });
+
+    document.getElementById('bnav-salir').addEventListener('click', function() {
+        document.getElementById('nav-salir').click();
+    });
+
+    /* -------- INIT -------- */
+    bindPostActions(document);
+    loadUserPosts();
+    actualizarNavAvatar();
+    bnavSetActive('bnav-inicio');
+
+    // Si ya hay sesión activa, no mostrar login
+    var sesion = getSession();
+    if (sesion && sesion.key) {
+        document.getElementById('login-modal').classList.remove('open');
+    }
+})();
+</script>
+</body>
+</html>
